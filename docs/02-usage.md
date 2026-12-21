@@ -131,6 +131,35 @@ Useful stages:
 | `reduce` | Fold to one value |
 | `group-by <col>` | Group into a record |
 
+## Chaining with `&&` and `||`
+
+Arbor accepts the shell `&&` and `||` operators, which upstream Nushell rejects:
+
+```nushell
+git pull && cargo test          # run the tests only if the pull worked
+^false || print "recovered"     # run the fallback only if the first failed
+make && make test || echo FAIL  # left-associative, like bash
+```
+
+They are driven by `$env.LAST_EXIT_CODE`, so they work the way you expect around
+external commands. `&&` runs the next command only after success; `||` only after
+failure. Both are equal precedence and left-associative, exactly as in bash, so
+`a && b || c` means "run `a`, then `b` if `a` worked, then `c` if whatever ran
+last failed".
+
+A few differences from bash worth knowing:
+
+- A failing command normally ends the current statement silently (that is
+  Nushell's behaviour for `;` as well). Inside a chain that uses `||`, Arbor
+  catches that failure, records it in `$env.LAST_EXIT_CODE`, and carries on, so
+  `a && b || c` behaves like bash. A chain with only `&&` still stops on the
+  first failure.
+- `;` is unchanged: it runs the next command unconditionally and does not look
+  at the exit status.
+- Because `&&` binds to commands and not to values, `echo a && echo b` prints
+  only `b`: `echo` produces a value, and a line still renders only its final
+  value. Use `print` when you want both.
+
 ## Variables and strings
 
 ```nushell

@@ -113,6 +113,18 @@ pub fn parse_pipeline(
     pipeline: &LitePipeline,
     input_type: Option<&Type>,
 ) -> Pipeline {
+    let mut parsed = parse_pipeline_inner(working_set, pipeline, input_type);
+    // `&&` / `||` are handled when the block is compiled, by skipping the pipeline
+    // unless the previous one left a suitable exit code.
+    parsed.condition = pipeline.chain;
+    parsed
+}
+
+fn parse_pipeline_inner(
+    working_set: &mut StateWorkingSet,
+    pipeline: &LitePipeline,
+    input_type: Option<&Type>,
+) -> Pipeline {
     match pipeline.commands.as_slice() {
         [] => unreachable!("at this point the pipeline must have at least one element"),
         [single] => parse_builtin_commands(working_set, single, input_type),
@@ -164,7 +176,10 @@ pub fn parse_pipeline(
 
             elements.extend(rest_elements);
 
-            Pipeline { elements }
+            Pipeline {
+                elements,
+                ..Default::default()
+            }
         }
     }
 }
@@ -237,6 +252,7 @@ pub fn parse_block(
                 expr: collect,
                 redirection: None,
             }],
+            ..Default::default()
         });
     }
 
@@ -249,4 +265,76 @@ pub fn parse_block(
     working_set.parse_errors.extend(errors);
 
     block
+}
+
+#[cfg(test)]
+mod chain_conditions {
+    use arbor_protocol::ast::ChainCondition;
+    use arbor_protocol::engine::{EngineState, StateWorkingSet};
+
+    fn parse_conditions(source: &str) -> (Vec<ChainCondition>, usize) {
+        let engine = EngineState::new();
+        let mut working_set = StateWorkingSet::new(&engine);
+        let block = crate::parse(&mut working_set, None, source.as_bytes(), false);
+        (
+            block.pipelines.iter().map(|p| p.condition).collect(),
+            working_set.parse_errors.len(),
+        )
+    }
+
+    #[test]
+    fn semicolons_are_unconditional() {
+        let (conditions, errors) = parse_conditions("echo a; echo b; echo c");
+        assert_eq!(errors, 0);
+        assert_eq!(conditions, vec![ChainCondition::Always; 3]);
+    }
+
+    #[test]
+    fn and_and_marks_the_next_pipeline() {
+        let (conditions, errors) = parse_conditions("echo a && echo b");
+        assert_eq!(errors, 0, "`&&` must not be a parse error");
+        assert_eq!(
+            conditions,
+            vec![ChainCondition::Always, ChainCondition::OnSuccess]
+        );
+    }
+
+    #[test]
+    fn or_or_marks_the_next_pipeline() {
+        let (conditions, errors) = parse_conditions("echo a || echo b");
+        assert_eq!(errors, 0, "`||` must not be a parse error");
+        assert_eq!(
+            conditions,
+            vec![ChainCondition::Always, ChainCondition::OnFailure]
+        );
+    }
+
+    #[test]
+    fn chains_mix_left_to_right() {
+        let (conditions, errors) = parse_conditions("a && b || c && d");
+        assert_eq!(errors, 0);
+        assert_eq!(
+            conditions,
+            vec![
+                ChainCondition::Always,
+                ChainCondition::OnSuccess,
+                ChainCondition::OnFailure,
+                ChainCondition::OnSuccess,
+            ]
+        );
+    }
+
+    #[test]
+    fn a_semicolon_ends_the_chain() {
+        let (conditions, errors) = parse_conditions("a && b; c");
+        assert_eq!(errors, 0);
+        assert_eq!(
+            conditions,
+            vec![
+                ChainCondition::Always,
+                ChainCondition::OnSuccess,
+                ChainCondition::Always,
+            ]
+        );
+    }
 }

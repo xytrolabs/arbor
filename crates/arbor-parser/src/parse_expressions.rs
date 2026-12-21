@@ -2059,6 +2059,7 @@ pub fn parse_builtin_commands(
                 {
                     return Pipeline {
                         elements: vec![element],
+                        ..Default::default()
                     };
                 }
 
@@ -2073,6 +2074,7 @@ pub fn parse_builtin_commands(
             }
             Pipeline {
                 elements: vec![element],
+                ..Default::default()
             }
         }
     }

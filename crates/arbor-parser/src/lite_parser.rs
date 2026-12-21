@@ -3,7 +3,11 @@
 
 use crate::{Token, TokenContents};
 use itertools::{Either, Itertools};
-use arbor_protocol::{ParseError, Span, ast::RedirectionSource, engine::StateWorkingSet};
+use arbor_protocol::{
+    ParseError, Span,
+    ast::{ChainCondition, RedirectionSource},
+    engine::StateWorkingSet,
+};
 use std::mem;
 
 #[derive(Debug, Clone, Copy)]
@@ -172,6 +176,8 @@ impl LiteCommand {
 #[derive(Debug, Clone, Default)]
 pub struct LitePipeline {
     pub commands: Vec<LiteCommand>,
+    /// How this pipeline chains onto the previous one (`&&`, `||`, or not at all).
+    pub chain: ChainCondition,
 }
 
 impl LitePipeline {
@@ -188,8 +194,13 @@ pub struct LiteBlock {
 }
 
 impl LiteBlock {
-    fn push(&mut self, pipeline: &mut LitePipeline) {
+    /// Finish `pipeline`, recording how it chains onto the previous one.
+    fn push_chain(&mut self, pipeline: &mut LitePipeline, chain: &mut ChainCondition) {
         if !pipeline.commands.is_empty() {
+            pipeline.chain = *chain;
+            // An empty pipeline must not consume the pending chain: `a &&` then a
+            // newline should still leave the next pipeline conditional.
+            *chain = ChainCondition::Always;
             self.block.push(mem::take(pipeline));
         }
     }
@@ -232,6 +243,8 @@ pub fn lite_parse(
     let mut file_redirection = None;
     let mut curr_comment: Option<Vec<Span>> = None;
     let mut mode = Mode::Normal;
+    // `&&` / `||` seen since the last completed pipeline; applies to the next one.
+    let mut pending_chain = ChainCondition::Always;
     let mut error = None;
 
     for (idx, token) in tokens.iter().enumerate() {
@@ -246,7 +259,7 @@ pub fn lite_parse(
                             // Clear out the comment as we're entering a new comment
                             curr_comment = None;
                             pipeline.push(&mut command);
-                            block.push(&mut pipeline);
+                            block.push_chain(&mut pipeline, &mut pending_chain);
                         }
                     }
                     TokenContents::Comment => {
@@ -269,7 +282,7 @@ pub fn lite_parse(
                         if actual_token != Some(TokenContents::Pipe) {
                             mode = Mode::Normal;
                             pipeline.push(&mut command);
-                            block.push(&mut pipeline);
+                            block.push_chain(&mut pipeline, &mut pending_chain);
                         }
 
                         if last_token == TokenContents::Eol {
@@ -280,7 +293,7 @@ pub fn lite_parse(
                     TokenContents::Semicolon => {
                         mode = Mode::Normal;
                         pipeline.push(&mut command);
-                        block.push(&mut pipeline);
+                        block.push_chain(&mut pipeline, &mut pending_chain);
                     }
                     TokenContents::Comment => {
                         command.comments.push(token.span);
@@ -292,8 +305,9 @@ pub fn lite_parse(
             Mode::Normal => {
                 if let Some((source, append, span)) = file_redirection.take() {
                     match &token.contents {
-                        TokenContents::PipePipe => {
-                            error = error.or(Some(ParseError::ShellOrOr(token.span)));
+                        TokenContents::AndAnd | TokenContents::PipePipe => {
+                            error = error
+                                .or(Some(ParseError::Expected("redirection target", token.span)));
                             command.push(span);
                             command.push(token.span);
                         }
@@ -346,7 +360,7 @@ pub fn lite_parse(
                                 .or(Some(ParseError::Expected("redirection target", token.span)));
                             command.push(span);
                             pipeline.push(&mut command);
-                            block.push(&mut pipeline);
+                            block.push_chain(&mut pipeline, &mut pending_chain);
                         }
                         TokenContents::Comment => {
                             error =
@@ -358,9 +372,16 @@ pub fn lite_parse(
                     }
                 } else {
                     match &token.contents {
-                        TokenContents::PipePipe => {
-                            error = error.or(Some(ParseError::ShellOrOr(token.span)));
-                            command.push(token.span);
+                        // `&&` / `||`: the pipeline that just ended is complete, and
+                        // the next one is conditional on its exit status.
+                        TokenContents::AndAnd | TokenContents::PipePipe => {
+                            pipeline.push(&mut command);
+                            block.push_chain(&mut pipeline, &mut pending_chain);
+                            pending_chain = if matches!(token.contents, TokenContents::AndAnd) {
+                                ChainCondition::OnSuccess
+                            } else {
+                                ChainCondition::OnFailure
+                            };
                         }
                         TokenContents::Item => {
                             // FIXME: This is commented out to preserve old parser behavior,
@@ -460,7 +481,7 @@ pub fn lite_parse(
                             let actual_token = last_non_comment_token(tokens, idx);
                             if actual_token != Some(TokenContents::Pipe) {
                                 pipeline.push(&mut command);
-                                block.push(&mut pipeline);
+                                block.push_chain(&mut pipeline, &mut pending_chain);
                             }
 
                             if last_token == TokenContents::Eol {
@@ -470,7 +491,7 @@ pub fn lite_parse(
                         }
                         TokenContents::Semicolon => {
                             pipeline.push(&mut command);
-                            block.push(&mut pipeline);
+                            block.push_chain(&mut pipeline, &mut pending_chain);
                         }
                         TokenContents::Comment => {
                             // Comment is beside something
@@ -504,7 +525,7 @@ pub fn lite_parse(
     }
 
     pipeline.push(&mut command);
-    block.push(&mut pipeline);
+    block.push_chain(&mut pipeline, &mut pending_chain);
 
     if last_non_comment_token(tokens, tokens.len()) == Some(TokenContents::Pipe) {
         (

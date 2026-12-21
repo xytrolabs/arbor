@@ -69,6 +69,7 @@ fn parse_binary_with_base(
                 }
                 TokenContents::Pipe
                 | TokenContents::PipePipe
+                | TokenContents::AndAnd
                 | TokenContents::ErrGreaterPipe
                 | TokenContents::OutGreaterThan
                 | TokenContents::OutErrGreaterPipe

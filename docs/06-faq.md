@@ -40,6 +40,36 @@ $env.PROMPT_COMMAND = {|| $"($env.PWD)> " }
 The glyph is omitted automatically when `use_ansi_coloring` is off, so piped
 and plain-terminal output stay clean. See [The Prompt](05-prompt.md).
 
+## Why does `echo a; echo b` only print `b`?
+
+A submitted line is one block, and only the block's **final value** is rendered.
+`echo` builds a value, so an earlier `echo` is computed and then discarded —
+this is Nushell's model, and Arbor matches it.
+
+If you want both, use `print`, which writes to stdout as a side effect:
+
+```nushell
+print a; print b
+```
+
+One thing that does differ from upstream: a failing command ends the current
+statement silently. `^false; print end` prints nothing, in Nushell and in Arbor.
+Put the risky part in a chain with `||`, or wrap it in `try`, or pipe it through
+`ignore`/`complete` when you want to keep going.
+
+## Can I use `&&` and `||`?
+
+Yes. Shell chaining works, driven by `$env.LAST_EXIT_CODE`:
+
+```nushell
+git pull && cargo test
+^false || print "recovered"
+```
+
+Upstream Nushell rejects both operators with a parse error, so this is an Arbor
+addition. See [Chaining with `&&` and `||`](02-usage.md#chaining-with--and-) for
+the details, including the one place where a `&&`-only chain differs from bash.
+
 ## Is Arbor the same as Nushell?
 
 The language is identical — every Nushell command and idiom works. Arbor differs

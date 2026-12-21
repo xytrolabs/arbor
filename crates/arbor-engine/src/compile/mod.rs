@@ -1,8 +1,11 @@
 use arbor_protocol::{
     CompileError, IntoSpanned, RegId, Span,
-    ast::{Block, Expr, Pipeline, PipelineRedirection, RedirectionSource, RedirectionTarget},
+    ast::{
+        Block, ChainCondition, Comparison, Expr, Operator, Pipeline, PipelineRedirection,
+        RedirectionSource, RedirectionTarget,
+    },
     engine::StateWorkingSet,
-    ir::{Instruction, IrBlock, RedirectMode, ScopeRegion},
+    ir::{Instruction, IrBlock, Literal, RedirectMode, ScopeRegion},
 };
 
 mod builder;
@@ -67,7 +70,107 @@ fn compile_block(
     let mut redirect_modes = Some(redirect_modes);
     if !block.pipelines.is_empty() {
         let last_index = block.pipelines.len() - 1;
+
+        // `&&` / `||` chains. A pipeline with a non-`Always` condition continues
+        // the chain that started at the previous statement.
+        //
+        // A failing command normally aborts the block silently (that is Nushell's
+        // behaviour for `;` too), which would make `||` unreachable. So in a chain
+        // that contains `||`, every pipeline except the last runs under an error
+        // handler that records a non-zero `$env.LAST_EXIT_CODE` and continues — the
+        // failure becomes a status instead of ending the block. `&&`-only chains are
+        // left alone so a failed command still stops the block and keeps its status.
+        let count = block.pipelines.len();
+        let mut chain_end = vec![0_usize; count];
+        let mut chain_from = 0_usize;
+        for index in 0..count {
+            if index > 0 && block.pipelines[index].condition == ChainCondition::Always {
+                for earlier in chain_from..index {
+                    chain_end[earlier] = index - 1;
+                }
+                chain_from = index;
+            }
+        }
+        for earlier in chain_from..count {
+            chain_end[earlier] = count - 1;
+        }
+        let chain_has_or: Vec<bool> = (0..count)
+            .map(|index| {
+                (index..=chain_end[index])
+                    .any(|i| block.pipelines[i].condition == ChainCondition::OnFailure)
+            })
+            .collect();
+
         for (index, pipeline) in block.pipelines.iter().enumerate() {
+            // `a && b` / `a || b`: skip this pipeline unless the previous one left a
+            // suitable `$env.LAST_EXIT_CODE`. `&&` and `||` are equal-precedence and
+            // left-associative, so testing the exit code that is current at this point
+            // reproduces bash's grouping for `a && b || c`.
+            let skip_label = if pipeline.condition == ChainCondition::Always {
+                None
+            } else {
+                let exit_reg = builder.next_register()?;
+                let last_exit_code = builder.data(b"LAST_EXIT_CODE")?;
+                // A missing `LAST_EXIT_CODE` (nothing has run yet) counts as success.
+                let zero = builder.literal(Literal::Int(0).into_spanned(span))?;
+                builder.push(
+                    Instruction::LoadLiteral {
+                        dst: exit_reg,
+                        lit: Literal::Int(0),
+                    }
+                    .into_spanned(span),
+                )?;
+                let loaded = builder.next_register()?;
+                builder.push(
+                    Instruction::LoadEnvOpt {
+                        dst: loaded,
+                        key: last_exit_code,
+                    }
+                    .into_spanned(span),
+                )?;
+                let have_value = builder.label(None);
+                builder.branch_if_empty(loaded, have_value, span)?;
+                builder.push(
+                    Instruction::Move {
+                        dst: exit_reg,
+                        src: loaded,
+                    }
+                    .into_spanned(span),
+                )?;
+                builder.set_label(have_value, builder.here())?;
+
+                // Skip when the opposite of what this operator requires is true:
+                // `&&` skips on non-zero, `||` skips on zero.
+                let op = match pipeline.condition {
+                    ChainCondition::OnSuccess => Operator::Comparison(Comparison::NotEqual),
+                    _ => Operator::Comparison(Comparison::Equal),
+                };
+                builder.push(
+                    Instruction::BinaryOp {
+                        lhs_dst: exit_reg,
+                        op,
+                        rhs: zero,
+                    }
+                    .into_spanned(span),
+                )?;
+                let label = builder.label(None);
+                builder.branch_if(exit_reg, label, span)?;
+                Some(label)
+            };
+
+            // Turn a failure into an exit status instead of ending the block, so a
+            // following `||` can see it.
+            let guarded = chain_has_or[index] && index < chain_end[index];
+            let error_label = if guarded {
+                let label = builder.label(None);
+                builder.push(Instruction::OnError { index: label.0 }.into_spanned(span))?;
+                builder.begin_try(1);
+                builder.add_comment("chain");
+                Some(label)
+            } else {
+                None
+            };
+
             compile_pipeline(
                 working_set,
                 builder,
@@ -93,6 +196,24 @@ fn compile_block(
                     builder.push(Instruction::Drain { src: out_reg }.into_spanned(span))?;
                 }
                 builder.load_empty(out_reg)?;
+            }
+
+            // The guard closes after the drain: an external's non-zero status only
+            // surfaces when its stream is drained, which is after the pipeline itself.
+            if let Some(label) = error_label {
+                let end = builder.label(None);
+                builder.push(Instruction::PopErrorHandler.into_spanned(span))?;
+                builder.end_try()?;
+                builder.jump(end, span)?;
+                builder.set_label(label, builder.here())?;
+                let failed = builder.literal(Literal::Int(1).into_spanned(span))?;
+                let key = builder.data(b"LAST_EXIT_CODE")?;
+                builder.push(Instruction::StoreEnv { key, src: failed }.into_spanned(span))?;
+                builder.set_label(end, builder.here())?;
+            }
+
+            if let Some(label) = skip_label {
+                builder.set_label(label, builder.here())?;
             }
         }
     } else if in_reg.is_none() {

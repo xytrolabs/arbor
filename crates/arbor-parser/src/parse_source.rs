@@ -652,6 +652,7 @@ pub fn parse_where(working_set: &mut StateWorkingSet, lite_command: &LiteCommand
 
     Pipeline {
         elements: vec![element],
+        ..Default::default()
     }
 }
 

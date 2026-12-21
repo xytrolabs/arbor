@@ -106,7 +106,7 @@ impl PipelineRedirection {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct PipelineElement {
     pub pipe: Option<Span>,
     pub expr: Expression,
@@ -163,9 +163,30 @@ impl PipelineElement {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub enum ChainCondition {
+    /// Runs unconditionally: the first pipeline, or one after `;` / a newline.
+    #[default]
+    Always,
+    /// Runs only if the previous pipeline succeeded (`&&`).
+    OnSuccess,
+    /// Runs only if the previous pipeline failed (`||`).
+    OnFailure,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Pipeline {
     pub elements: Vec<PipelineElement>,
+    /// How this pipeline chains onto the previous one.
+    ///
+    /// `&&` and `||` are equal-precedence and left-associative, so this is a
+    /// per-pipeline flag rather than part of the expression tree: each
+    /// conditional pipeline is skipped or run based on `$env.LAST_EXIT_CODE`
+    /// left by the previous one. That reproduces `a && b || c` as
+    /// "run `a`, then `b` if `a` worked, then `c` if the last thing that ran
+    /// failed" — the same result bash gives.
+    #[serde(default)]
+    pub condition: ChainCondition,
 }
 
 impl Default for Pipeline {
@@ -176,7 +197,10 @@ impl Default for Pipeline {
 
 impl Pipeline {
     pub fn new() -> Self {
-        Self { elements: vec![] }
+        Self {
+            elements: vec![],
+            condition: ChainCondition::Always,
+        }
     }
 
     pub fn from_vec(expressions: Vec<Expression>) -> Pipeline {
@@ -190,6 +214,7 @@ impl Pipeline {
                     redirection: None,
                 })
                 .collect(),
+            condition: ChainCondition::Always,
         }
     }
 

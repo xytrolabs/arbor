@@ -13,6 +13,7 @@ pub enum TokenContents {
     Comment,
     Pipe,
     PipePipe,
+    AndAnd,
     AssignmentOperator,
     ErrGreaterPipe,
     OutErrGreaterPipe,
@@ -909,14 +910,10 @@ fn lex_item_scan<B: Brackets>(
             contents: TokenContents::OutErrGreaterPipe,
             span,
         },
-        b"&&" => {
-            err = Some(ParseError::ShellAndAnd(span));
-            Token {
-                // HACK: For more accurate parsing aligned with user intention
-                contents: TokenContents::Pipe,
-                span,
-            }
-        }
+        b"&&" => Token {
+            contents: TokenContents::AndAnd,
+            span,
+        },
         b"2>" => {
             err = Some(ParseError::ShellErrRedirect(span));
             Token {
