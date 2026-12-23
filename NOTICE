@@ -19,7 +19,7 @@ inherited from Nushell. See LICENSE.
 What Arbor owns
 ---------------
 
-  * Versioning: Arbor is 1.0.0. Upstream's 0.117.0 is provenance, not the
+  * Versioning: Arbor is 1.0.2. Upstream's 0.117.0 is provenance, not the
     version Arbor reports.
   * Crate names: `arbor-protocol`, `arbor-engine`, `arbor-parser`, … rather
     than `nu-protocol`, `nu-engine`, `nu-parser`, …
@@ -46,6 +46,20 @@ Changes since upstream 0.117.0
   * Added `Ctrl+B` backgrounding, including for the builtin `sleep`, and a
     job-table entry so backgrounded commands can be listed and killed.
   * Added multi-line bash control-flow blocks.
+  * Added `&&` and `||` chaining. This one reaches below the language: the
+    lexer emits `AndAnd`, the lite parser records a chain condition on each
+    pipeline (`Pipeline.condition`), and the engine compiles a skip test on
+    `$env.LAST_EXIT_CODE` before the pipeline runs, with an error handler held
+    open across the pipeline's drain so a failing external command can still
+    recover via `||`. Bash precedence and left associativity are preserved;
+    a single `&` still backgrounds.
+  * Every statement at the prompt and under `-c` now has its output shown,
+    rather than only the last one. Scripts and nested blocks still evaluate to
+    their last value, and the last statement is left unprinted so `$ans` and
+    redirection behave as before.
+  * Login shells source `/etc/profile` and `~/.profile` through the system
+    `sh`, in parallel with start-up, with a five-second cap and a process-group
+    kill so a hanging profile cannot hold the terminal.
   * New default banner and prompt, including a git-aware, two-line prompt and
     a right-hand status line.
   * Rebranded user-facing strings, documentation and package metadata.
@@ -79,3 +93,8 @@ diagnostic namespace have been renamed, an upstream merge brings conflicts in
 package manifests and error attributes that must be re-applied to the `arbor-*`
 names. The mapping is mechanical (prefix `nu` -> `arbor`), and `NOTICE` and
 `LICENSE` must stay intact.
+
+The chaining work also touches the lexer, the lite parser and the IR compiler,
+so merges that change pipeline parsing (upstream's `ShellAndAnd` parse error is
+gone here) need those three files reviewed by hand rather than taking either
+side wholesale.
