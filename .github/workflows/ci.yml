@@ -79,8 +79,8 @@ jobs:
           # `--skip` drops a test that hangs on the unmodified upstream tree too, so
           # it is not an Arbor regression.
           cargo test --locked \
-            -p arbor -p arbor-system -p arbor-protocol -p arbor-parser \
-            -p arbor-config -p arbor-cmd-lang \
+            -p arbor -p arbor-cli -p arbor-system -p arbor-protocol \
+            -p arbor-parser -p arbor-config -p arbor-cmd-lang \
             --lib --bins \
             -- --skip external_command_trailing_newline
 
