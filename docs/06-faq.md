@@ -66,6 +66,26 @@ A failing command still ends the current statement silently, as in Nushell.
 `^false; print end` prints nothing. Put the risky part in a chain with `||`,
 wrap it in `try`, or pipe it through `ignore`/`complete` to keep going.
 
+## Why is `$ans` empty?
+
+`$ans` holds the last result, but nothing is stored until you allow it, because
+keeping every command's output in memory is not free. Set a budget:
+
+```nushell
+$env.config.max_last_result_size = 10mb   # or add it to config.nu
+```
+
+Then, after any line:
+
+```nushell
+7 + 7            # 14
+$ans.last        # 14
+$ans.command     # the line that produced it
+```
+
+The default is `0`, which stores nothing and makes `$ans` an empty record — that
+is why `$ans.last` reports a missing column out of the box.
+
 ## Can I use `&&` and `||`?
 
 Yes. Shell chaining works, driven by `$env.LAST_EXIT_CODE`:
