@@ -165,6 +165,7 @@ jobs:
           fi
           cp NOTICE "dist/$STEM/" 2>/dev/null || true
           cp LICENSE "dist/$STEM/" 2>/dev/null || true
+          cp LICENSE-NUSHELL "dist/$STEM/" 2>/dev/null || true
           cp README.md "dist/$STEM/" 2>/dev/null || true
           tar -czf "dist/$STEM.tar.gz" -C dist "$STEM"
           # Stable, version-less alias: the installer falls back to this name
@@ -191,6 +192,7 @@ jobs:
           if (Test-Path "docs") { Get-ChildItem "docs/*.md" | Copy-Item -Destination "dist/$Stem/docs/" }
           if (Test-Path "NOTICE") { Copy-Item "NOTICE" "dist/$Stem/" }
           if (Test-Path "LICENSE") { Copy-Item "LICENSE" "dist/$Stem/" }
+          if (Test-Path "LICENSE-NUSHELL") { Copy-Item "LICENSE-NUSHELL" "dist/$Stem/" }
           Compress-Archive -Path "dist/$Stem" -DestinationPath "dist/$Stem.zip"
           Copy-Item "dist/$Stem.zip" "dist/arbor-${{ matrix.target }}.zip"
           "ASSETS=dist/$Stem.zip dist/arbor-${{ matrix.target }}.zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

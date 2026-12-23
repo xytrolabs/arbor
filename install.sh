@@ -362,6 +362,13 @@ install_binary() {
     cp "$base"/docs/*.md "$SHARE_DIR/docs/" 2>/dev/null || true
     ok "Installed docs -> $SHARE_DIR/docs"
   fi
+  # Apache-2.0 section 4(d) wants NOTICE to travel with the work, and the
+  # inherited Nushell code keeps its MIT notice, so install both.
+  for f in LICENSE LICENSE-NUSHELL NOTICE; do
+    if [ -f "$base/$f" ]; then
+      cp "$base/$f" "$SHARE_DIR/$f"
+    fi
+  done
   add_to_path
 }
 

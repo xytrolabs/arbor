@@ -105,13 +105,13 @@ Arch, Debian and Fedora Silverblue are in
 | Upstream | [nushell/nushell](https://github.com/nushell/nushell) |
 | Forked from | `0.117.0` (commit `a481925`) |
 | Arbor version | `1.0.2` |
-| License | MIT — see [LICENSE](LICENSE) |
+| License | Apache-2.0 — see [LICENSE](LICENSE); upstream MIT in [LICENSE-NUSHELL](LICENSE-NUSHELL) |
 
 Arbor is **not** an official Nushell release and is not endorsed by the Nushell
-Project. The original copyright notice is preserved in `LICENSE` and applies to
-all inherited code. See [NOTICE](NOTICE) for what Arbor owns and what is
-deliberately unchanged. The upstream README is kept as
-[README.upstream.md](README.upstream.md).
+Project. The original copyright notice is preserved verbatim in
+`LICENSE-NUSHELL` and applies to all inherited code. See [NOTICE](NOTICE) for
+what Arbor owns and what is deliberately unchanged. The upstream README is kept
+as [README.upstream.md](README.upstream.md).
 
 ## What changed under the name
 
@@ -144,4 +144,11 @@ command-line modules. `NOTICE` lists the touch points.
 
 ## License
 
-MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Arbor began as a fork of Nushell at 0.117.0. Code inherited from Nushell
+remains under the MIT License, reproduced verbatim in
+[LICENSE-NUSHELL](LICENSE-NUSHELL); MIT permits sublicensing, which is how the
+combined work is distributed under Apache-2.0 while the inherited files keep
+their original terms. Releases up to and including 1.0.2 were published under
+MIT and remain available on those terms.

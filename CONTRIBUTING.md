@@ -324,4 +324,12 @@ You can help us to make the review process a smooth experience:
 
 ## License
 
-We use the [MIT License](https://github.com/nushell/nushell/blob/main/LICENSE) in all of our Nushell projects. If you are including or referencing a crate that uses the [GPL License](https://www.gnu.org/licenses/gpl-3.0.en.html#license-text) unfortunately we will not be able to accept your PR.
+Arbor is licensed under the [Apache License, Version 2.0](LICENSE). Code
+inherited from Nushell stays under the [MIT License](LICENSE-NUSHELL), which is
+preserved verbatim and must not be removed. By submitting a pull request you
+agree that your contribution may be distributed under Apache-2.0.
+
+If you are including or referencing a crate that uses the
+[GPL License](https://www.gnu.org/licenses/gpl-3.0.en.html#license-text)
+unfortunately we will not be able to accept your PR: Apache-2.0 and GPL-2.0 are
+incompatible, and the tree is kept uniformly permissive.

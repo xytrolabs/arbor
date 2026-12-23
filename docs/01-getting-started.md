@@ -143,7 +143,8 @@ Arbor is not a repackaged Nushell. It has its own identity end to end:
 | Extras | — | Indent scripts, `Ctrl+B`, bash blocks |
 
 The `NOTICE` file records the exact upstream commit this work began from, and
-the `LICENSE` file (unchanged, MIT) preserves upstream's copyright.
+the `LICENSE-NUSHELL` file (unchanged, MIT) preserves upstream's copyright.
+Arbor's own license, in `LICENSE`, is Apache-2.0.
 
 ### What deliberately did *not* change
 

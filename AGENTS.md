@@ -13,7 +13,7 @@
 - Never use `.unwrap()` except in tests - always handle errors with `ShellError` or `ParseError`
 - When running commands with `nu -c ""` never use `echo` like `nu -c "echo blah"`, instead just omit it like `nu -c "blah"`
 - When you need to escape characters like `\n` make sure you use double quotes like `"\n"` because in nushell only double quotes interprets escaped characters.
-- No panicking on user input, no nightly features, no GPL deps (MIT, Apache License 2.0, CC0 only)
+- No panicking on user input, no nightly features, no GPL deps (MIT, Apache License 2.0, BSD, ISC, Zlib, CC0, Unicode, MPL-2.0 only)
 - Commands in `crates/arbor-command/src/` implement `Command` trait - add examples in `examples()` (they run as tests only when the file has a `test_examples` unit test)
 - Dependencies: use workspace dependencies, exact semver `"1.2.3"`, no git dependencies in PRs
 - Wait for any `cargo` command to finish running before starting another one.

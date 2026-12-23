@@ -152,7 +152,7 @@ package_target() {
     chmod +x "$stage/arbor"
     cp share/arbor/arbor.ind "$stage/share/arbor/" 2>/dev/null || true
     cp docs/*.md "$stage/docs/" 2>/dev/null || true
-    for f in LICENSE NOTICE README.md; do
+    for f in LICENSE LICENSE-NUSHELL NOTICE README.md; do
         [ -f "$f" ] && cp "$f" "$stage/"
     done
 

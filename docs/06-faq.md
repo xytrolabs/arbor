@@ -312,5 +312,5 @@ unchanged:
 ## Is Arbor an official Nushell project?
 
 No. Arbor is an independent fork and is not endorsed by the Nushell Project.
-Arbor is MIT licensed and preserves the original Nushell copyright notice in
-full — see `LICENSE` and `NOTICE`.
+Arbor is licensed under Apache-2.0 and preserves the original Nushell copyright
+notice in full — see `LICENSE`, `LICENSE-NUSHELL` and `NOTICE`.

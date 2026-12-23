@@ -1,10 +1,11 @@
 [workspace.package]
 # Arbor is a fork of Nushell. Upstream authorship is retained here for
-# attribution; see NOTICE and LICENSE.
+# attribution; see NOTICE and LICENSE. Arbor is Apache-2.0; the inherited
+# Nushell code stays MIT, reproduced in LICENSE-NUSHELL.
 authors = ["The Nushell Project Developers", "Arbor contributors"]
 edition = "2024"
 rust-version = "1.97.1"
-license = "MIT"
+license = "Apache-2.0"
 version = "1.0.2"
 
 [package]

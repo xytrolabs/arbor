@@ -5,7 +5,7 @@
 - Check the existing dependencies of Nushell if they already provide the needed functionality
 - Choosing the crate: Align the choice of crate with Nushell's goals and be ready to explain why.
     - Trust/Reliability/Existing support: Crates should have an existing userbase to establish trust, repository can't be archived
-    - License compatibility: Nushell is MIT-licensed. Any crate you pick needs to be compatible with that. This excludes strong copyleft licenses (e.g. GPL) or use-restricting licenses (e.g. Business Source License)
+    - License compatibility: Arbor is Apache-2.0 licensed, with the inherited Nushell code kept under MIT. Any crate you pick needs to be compatible with that. This excludes strong copyleft licenses (e.g. GPL) and use-restricting licenses (e.g. Business Source License)
     - Match to the requirements: Relevant technical considerations if it provides the necessary function in the best possible way and in doing so has no significant negative externalities.
     - Stability: can the crate provide the necessary stability promises that the behavior of Nushell is not affected by version updates.
 - (**If existing dependency on this crate exists**:) check if the version you add causes a duplication as two versions have to be compiled to satisfy another version requirement
@@ -25,13 +25,13 @@
 - Generally new crates should be part of `crates/` in the nushell monorepo, unless:
     - both Nushell and a crate that gets published outside the monorepo (like `reedline`) depend on a common interface, so it needs to be released before the nushell workspace AND an existing outside crate -> new independent crate in the `nushell` organization
     - it is a fork of a full existing crate that does not require deep integration into the nushell monorepo, maintaining the fork in the `nushell` organization has the benefit of maintaining the commit history and being more accessible to other interested users (e.g. `nu-ansi-term`)
-- If you redistribute code that is part of another project, make sure proper attribution is given and license compatibility is given (we are MIT, if your crate use something compatible but different we may need to dual license the new crate)
+- If you redistribute code that is part of another project, make sure proper attribution is given and license compatibility is given (we are Apache-2.0, if the crate you use is compatible but different you may need to note it in the crate's manifest)
 - Ensure that no circles in the crate graph are created.
 - **Currently** use the same version as the other workspace crates
 - Use workspace dependencies in the `Cargo.toml` if necessary/possible
 - Ensure all necessary `package` fields are specified: https://doc.rust-lang.org/cargo/reference/publishing.html#before-publishing-a-new-crate
-- For author attribution: `The Nushell Project authors`
-- Include a proper MIT license file with necessary attribution (releasing via several distribution paths requires this)
+- For author attribution: `The Nushell Project authors`, `Arbor contributors`
+- Include a proper license file with necessary attribution (releasing via several distribution paths requires this)
 - (If crate in the monorepo) add the crate to the `workspace.members` table in the root `Cargo.toml` (currently dependabot only finds the crates specified there)
 - Let an experienced `nushell/publishing` member review the PR
 

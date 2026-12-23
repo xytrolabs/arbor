@@ -12,9 +12,14 @@ Upstream version this work began from: 0.117.0
 Upstream commit: a481925 (tag 0.117.0)
 Date Arbor diverged: 2026-11-10
 
-Arbor is licensed under the MIT License. The original Nushell copyright
-notice is preserved in full in the LICENSE file and applies to all code
-inherited from Nushell. See LICENSE.
+Arbor is licensed under the Apache License, Version 2.0. A copy is in the
+LICENSE file.
+
+Arbor is derived from Nushell, which is licensed under the MIT License. That
+license and its copyright notice are reproduced verbatim in LICENSE-NUSHELL and
+apply to all code inherited from Nushell. MIT permits sublicensing, which is how
+Arbor as a whole is distributed under Apache-2.0 while the inherited files keep
+their original terms.
 
 What Arbor owns
 ---------------
@@ -98,3 +103,18 @@ The chaining work also touches the lexer, the lite parser and the IR compiler,
 so merges that change pipeline parsing (upstream's `ShellAndAnd` parse error is
 gone here) need those three files reviewed by hand rather than taking either
 side wholesale.
+
+Licensing
+---------
+
+  * Arbor as a whole: Apache License 2.0. See LICENSE.
+  * Code inherited from Nushell: MIT, reproduced verbatim in LICENSE-NUSHELL.
+    That file must not be removed or altered.
+  * Releases up to and including 1.0.2 were published under MIT. That grant is
+    irrevocable for those versions; Apache-2.0 applies from the next release
+    onward.
+  * Dependencies keep their own licenses. The tree is permissive throughout
+    (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0, CC0, MPL-2.0); nothing in it
+    is copyleft-only or non-commercial.
+  * Redistributors: Apache-2.0 section 4(d) requires this NOTICE file to travel
+    with any distribution of the work.
