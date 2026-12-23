@@ -41,8 +41,40 @@ the language.
   help line on division by zero.
 - **Ctrl+B moves a long-running command to the background** and hands the
   prompt back.
+- **`arbor doctor`** checks the things a shell silently depends on: whether the
+  binary you are running is the one on `PATH`, whether `chsh` will accept it,
+  whether the login profiles are readable, whether `PATH` points at directories
+  that no longer exist, and where your config and env files live. It only reads.
+- **Startup you can measure**: `ARBOR_TIMING=1 arbor -c ''` prints how long each
+  phase of startup took, without needing the logger configured.
 - **Indent scripting** and bash control-flow blocks, inherited and extended
   from the shell Arbor grew out of.
+
+## Startup
+
+Startup is measured from `execve` to the first command running, on x86_64 Linux,
+median of 20 runs:
+
+| | login shell | `arbor -c ''` |
+|---|---|---|
+| Arbor 1.0.2 | 48.5 ms | 11.2 ms |
+| Arbor 1.1.0 | 43.2 ms | 11.9 ms |
+| `bash -lc ''` | 17.3 ms | — |
+
+The login figure includes sourcing `/etc/profile` and `~/.profile` through the
+system `sh`, which is the same work bash does. Arbor builds the standard
+library while the profile shell is running, so the two costs overlap instead of
+adding up: that is the 5 ms. `-c` runs do not load config files at all, so the
+plain column is unchanged (the difference between 11.2 and 11.9 is run-to-run
+noise; best-case is 10.0 ms for both).
+
+The rest of the login gap is the bundled default config's `use std *`, about
+19 ms on this machine, paid only when no `config.nu` exists. Importing a single
+`std` module costs the same, because `std/mod.nu` imports all of them; that is
+an upstream design cost, not something a config edit can avoid.
+
+To see the breakdown on your machine, run
+`ARBOR_TIMING=1 arbor -l -c ''`.
 
 ## Documentation
 
@@ -104,7 +136,7 @@ Arch, Debian and Fedora Silverblue are in
 |---|---|
 | Upstream | [nushell/nushell](https://github.com/nushell/nushell) |
 | Forked from | `0.117.0` (commit `a481925`) |
-| Arbor version | `1.0.2` |
+| Arbor version | `1.1.0` |
 | License | Apache-2.0 — see [LICENSE](LICENSE); upstream MIT in [LICENSE-NUSHELL](LICENSE-NUSHELL) |
 
 Arbor is **not** an official Nushell release and is not endorsed by the Nushell

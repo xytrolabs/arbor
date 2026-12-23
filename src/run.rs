@@ -96,7 +96,8 @@ pub(crate) fn run_commands(
     }
 
     // Startup ends when the commands start running.
-    engine_state.finish_startup();
+    let startup_time = engine_state.finish_startup();
+    perf!("startup total", elapsed: startup_time, use_color);
 
     let start_time = Instant::now();
     let result = evaluate_commands(
@@ -183,7 +184,8 @@ pub(crate) fn run_file(
     }
 
     // Startup ends when the script starts running.
-    engine_state.finish_startup();
+    let startup_time = engine_state.finish_startup();
+    perf!("startup total", elapsed: startup_time, use_color);
 
     // Apply --table-mode / -m CLI flag override before evaluating the file
     if let Some(ref t_mode) = parsed_nu_cli_args.table_mode

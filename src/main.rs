@@ -428,6 +428,18 @@ fn main() -> Result<()> {
         Value::record(record! {}, Span::unknown()),
     );
 
+    // The standard library is compiled in (`include_str!` into virtual files), so
+    // building it needs nothing from the environment. Do it here, before waiting
+    // for the login profiles: the profile subshell is already running, and this
+    // is the one stretch of startup that can overlap with it. Sourcing a profile
+    // costs tens of milliseconds on a typical desktop; the std library costs
+    // roughly half that, and waiting serially pays for both.
+    if parsed_nu_cli_args.no_std_lib.is_none() {
+        start_time = arbor_utils::time::Instant::now();
+        load_standard_library(&mut engine_state)?;
+        perf!("load standard library", start_time, use_color);
+    }
+
     // Collect the login profiles started at argument parsing. Nothing before this
     // point needs them, and this is the last moment before the process
     // environment is read for the last time.
@@ -531,12 +543,6 @@ fn main() -> Result<()> {
         "NU_VERSION".to_string(),
         Value::string(env!("CARGO_PKG_VERSION"), Span::unknown()),
     );
-
-    if parsed_nu_cli_args.no_std_lib.is_none() {
-        start_time = arbor_utils::time::Instant::now();
-        load_standard_library(&mut engine_state)?;
-        perf!("load standard library", start_time, use_color);
-    }
 
     start_time = arbor_utils::time::Instant::now();
     // Set up the $nu constant before the IDE commands and the config files, which both read it

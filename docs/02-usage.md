@@ -7,6 +7,41 @@ Arbor-specific behaviour.
 
 ## Running commands
 
+### `doctor` — is my environment sane?
+
+`doctor` reads the parts of the environment a shell depends on and prints one
+row per check. It never changes anything.
+
+```nushell
+doctor
+doctor | where status == 'warn'
+```
+
+| check | what it answers |
+|---|---|
+| `version` | which Arbor and which platform |
+| `binary` | is the binary you are running the one `PATH` would start? |
+| `login-shell` | was this session started with `-l` (so profiles were imported)? |
+| `shell-registered` | is this binary in `/etc/shells`, so `chsh` will accept it? |
+| `profile` | are `/etc/profile` and `~/.profile` present? |
+| `config`, `env` | where the config and env files are, and whether they exist |
+| `path` | how many `PATH` entries there are, and which of them do not exist |
+| `terminal` | `TERM` and whether the session is interactive |
+
+A `warn` row always carries the command that fixes it.
+
+### Measuring startup
+
+```nushell
+ARBOR_TIMING=1 arbor -c ''
+ARBOR_TIMING=1 arbor -l -c ''
+```
+
+This prints one line per startup phase to stderr, in order, with the time each
+took. It needs no logger configuration and works when startup is too slow to
+configure one. `--log-level perf` reports the same information through the
+normal log pipeline.
+
 ### Arbor's own commands
 
 Bare identifiers are Arbor commands:

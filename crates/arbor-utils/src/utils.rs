@@ -773,6 +773,26 @@ pub fn get_ls_colors(lscolors_env_string: Option<String>) -> LsColors {
     }
 }
 
+/// Whether startup timing was requested with `ARBOR_TIMING=1`.
+///
+/// `--log-level perf` reports the same phases, but it needs a target, a filter
+/// and (for a shell that is slow to start) enough of a shell to run it. This is
+/// the one-liner a user can put in front of a command when startup feels slow:
+///
+/// ```text
+/// ARBOR_TIMING=1 arbor -c ''
+/// ```
+///
+/// Read once per process, so the check is a single load after the first call.
+pub fn timing_enabled() -> bool {
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(|| {
+        std::env::var_os("ARBOR_TIMING")
+            .map(|value| !value.is_empty() && value != "0")
+            .unwrap_or(false)
+    })
+}
+
 // Log some performance metrics (green text with yellow timings).
 // Uses a custom target "arbor::perf::<module_path>" so that --log-level perf
 // can filter these logs via the simplelog target filter.
@@ -785,6 +805,10 @@ macro_rules! perf {
     // `perf!(msg, elapsed: duration, use_color)`: logs an already measured duration, for phases
     // that ran before the logger existed.
     ($msg:expr, elapsed: $elapsed:expr, $use_color:expr) => {{
+        let elapsed = $elapsed;
+        if $crate::timing_enabled() {
+            eprintln!("arbor: {} took {:?}", $msg, elapsed);
+        }
         let target = concat!("arbor::perf::", module_path!());
         if $use_color {
             log::info!(
@@ -794,7 +818,7 @@ macro_rules! perf {
                 line!(),
                 column!(),
                 $msg,
-                $elapsed,
+                elapsed,
             );
         } else {
             log::info!(
@@ -804,7 +828,7 @@ macro_rules! perf {
                 line!(),
                 column!(),
                 $msg,
-                $elapsed,
+                elapsed,
             );
         }
     }};

@@ -155,6 +155,35 @@ export PATH="$HOME/.local/bin:$PATH"
 
 Add that line to your shell's startup file to make it permanent.
 
+## How do I find out why startup is slow?
+
+```nushell
+doctor
+ARBOR_TIMING=1 arbor -l -c ''
+```
+
+`doctor` checks the environment — the binary `PATH` would start, whether the
+login profiles are readable, whether `PATH` points at missing directories, and
+where the config files are. `ARBOR_TIMING=1` prints one line per startup phase
+with the time each took, so you can tell a slow profile from a slow config from
+a cold page cache.
+
+On a warm cache a login shell should take well under 100 ms. If
+`wait for login profiles` dominates, the cost is in `/etc/profile.d` or your
+`~/.profile` and every login shell on the machine pays it, bash included.
+
+## `chsh` says arbor is not a valid shell
+
+`chsh` checks `/etc/shells`. Add the binary to that file as root:
+
+```sh
+command -v arbor | sudo tee -a /etc/shells
+chsh -s "$(command -v arbor)"
+```
+
+Arbor warns about this under `doctor` (`shell-registered`), so you can check
+before running the command.
+
 ## My config changes have no effect
 
 `arbor -c '...'` does **not** load config files — that matches upstream. Config
