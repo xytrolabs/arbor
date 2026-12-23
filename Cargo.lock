@@ -245,7 +245,7 @@ dependencies = [
 
 [[package]]
 name = "arbor"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cli",
  "arbor-cmd-base",
@@ -299,7 +299,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-cli"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cmd-base",
  "arbor-cmd-lang",
@@ -342,7 +342,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-cmd-base"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-engine",
  "arbor-parser",
@@ -354,7 +354,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-cmd-extra"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cmd-base",
  "arbor-cmd-lang",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-cmd-lang"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cmd-base",
  "arbor-engine",
@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-cmd-plugin"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-engine",
  "arbor-path",
@@ -412,7 +412,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-color-config"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-engine",
  "arbor-json",
@@ -424,7 +424,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-command"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "aegis-password-generator",
  "alphanumeric-sort",
@@ -559,7 +559,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-config"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-path",
  "arbor-test-support",
@@ -573,7 +573,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-dap"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cmd-lang",
  "arbor-command",
@@ -598,7 +598,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-derive-value"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "heck",
  "proc-macro-error3",
@@ -609,7 +609,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-engine"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-experimental",
  "arbor-glob",
@@ -624,7 +624,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-experimental"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "itertools 0.15.0",
  "thiserror 2.0.20",
@@ -632,7 +632,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-explore"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "ansi-str",
  "anyhow",
@@ -662,7 +662,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-glob"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "anyhow",
  "arbor-experimental",
@@ -673,7 +673,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-heavy-utils"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-protocol",
  "arbor-test-support",
@@ -695,7 +695,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-json"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-path",
  "arbor-protocol",
@@ -712,7 +712,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-lsp"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cli",
  "arbor-cmd-lang",
@@ -742,7 +742,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-mcp"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cmd-lang",
  "arbor-engine",
@@ -769,7 +769,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-parser"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-engine",
  "arbor-experimental",
@@ -789,7 +789,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-path"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "dirs 7.0.0",
  "omnipath",
@@ -799,7 +799,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-plugin"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-engine",
  "arbor-plugin-core",
@@ -815,7 +815,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-plugin-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-plugin-protocol",
  "arbor-protocol",
@@ -830,7 +830,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-plugin-engine"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-engine",
  "arbor-plugin-core",
@@ -846,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-plugin-protocol"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-protocol",
  "arbor-utils",
@@ -858,7 +858,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-plugin-test-support"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cmd-lang",
  "arbor-engine",
@@ -876,7 +876,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-pretty-hex"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "heapless",
  "nu-ansi-term",
@@ -885,7 +885,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-protocol"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-config",
  "arbor-derive-value",
@@ -936,7 +936,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-std"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-engine",
  "arbor-parser",
@@ -947,7 +947,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-system"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-utils",
  "itertools 0.15.0",
@@ -966,7 +966,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-table"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-color-config",
  "arbor-engine",
@@ -979,7 +979,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-term-grid"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-utils",
  "unicode-width 0.2.2",
@@ -987,7 +987,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-test-support"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cli",
  "arbor-cmd-base",
@@ -1029,7 +1029,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-test-support-macros"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-experimental",
  "heck",
@@ -1041,7 +1041,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-tui"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "ansi-str",
  "arbor-cmd-lang",
@@ -1066,7 +1066,7 @@ dependencies = [
 
 [[package]]
 name = "arbor-utils"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "byteyarn",
  "crossterm",
@@ -1090,7 +1090,7 @@ dependencies = [
 
 [[package]]
 name = "arbor_plugin_custom_values"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-plugin",
  "arbor-plugin-test-support",
@@ -1101,7 +1101,7 @@ dependencies = [
 
 [[package]]
 name = "arbor_plugin_example"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cmd-lang",
  "arbor-plugin",
@@ -1111,7 +1111,7 @@ dependencies = [
 
 [[package]]
 name = "arbor_plugin_formats"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-plugin",
  "arbor-plugin-test-support",
@@ -1126,7 +1126,7 @@ dependencies = [
 
 [[package]]
 name = "arbor_plugin_gstat"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-plugin",
  "arbor-protocol",
@@ -1136,7 +1136,7 @@ dependencies = [
 
 [[package]]
 name = "arbor_plugin_inc"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-plugin",
  "arbor-protocol",
@@ -1145,7 +1145,7 @@ dependencies = [
 
 [[package]]
 name = "arbor_plugin_polars"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-cmd-lang",
  "arbor-command",
@@ -1186,7 +1186,7 @@ dependencies = [
 
 [[package]]
 name = "arbor_plugin_query"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-plugin",
  "arbor-protocol",
@@ -1201,7 +1201,7 @@ dependencies = [
 
 [[package]]
 name = "arbor_plugin_stress_internals"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "interprocess",
  "serde",
@@ -5754,7 +5754,7 @@ dependencies = [
 
 [[package]]
 name = "nuon"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arbor-engine",
  "arbor-parser",
@@ -9205,7 +9205,7 @@ checksum = "8f50febec83f5ee1df3015341d8bd429f2d1cc62bcba7ea2076759d315084683"
 
 [[package]]
 name = "testbins"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "indoc",
  "lexopt",

@@ -40,22 +40,31 @@ $env.PROMPT_COMMAND = {|| $"($env.PWD)> " }
 The glyph is omitted automatically when `use_ansi_coloring` is off, so piped
 and plain-terminal output stay clean. See [The Prompt](05-prompt.md).
 
-## Why does `echo a; echo b` only print `b`?
+## Does `echo a; echo b` print both?
 
-A submitted line is one block, and only the block's **final value** is rendered.
-`echo` builds a value, so an earlier `echo` is computed and then discarded —
-this is Nushell's model, and Arbor matches it.
-
-If you want both, use `print`, which writes to stdout as a side effect:
+At the prompt and with `-c`, yes:
 
 ```nushell
-print a; print b
+echo a; echo b     # a
+                   # b
+1 + 1; 2 + 2       # 2
+                   # 4
 ```
 
-One thing that does differ from upstream: a failing command ends the current
-statement silently. `^false; print end` prints nothing, in Nushell and in Arbor.
-Put the risky part in a chain with `||`, or wrap it in `try`, or pipe it through
-`ignore`/`complete` when you want to keep going.
+Every statement's output is shown as it runs, which is what makes a line of
+setup or diagnostic commands readable. Upstream Nushell shows only the last
+value; Arbor differs here on purpose.
+
+Two places keep Nushell's model, because there a block's value *is* its last
+expression:
+
+- **Scripts.** `arbor script.nu` prints only the script's result, so
+  `arbor script.nu | lines | length` still means what it looks like.
+- **Nested blocks.** `if true { echo a; echo b }` shows only `b`.
+
+A failing command still ends the current statement silently, as in Nushell.
+`^false; print end` prints nothing. Put the risky part in a chain with `||`,
+wrap it in `try`, or pipe it through `ignore`/`complete` to keep going.
 
 ## Can I use `&&` and `||`?
 

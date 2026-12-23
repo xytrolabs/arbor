@@ -1,9 +1,8 @@
 use log::info;
-use arbor_engine::{eval_block, exit::kill_jobs_and_exit};
+use arbor_engine::exit::kill_jobs_and_exit;
 use arbor_parser::{find_main_block_id_in_script, parse};
 use arbor_protocol::{
     PipelineData, ShellError, Spanned, Value,
-    debugger::WithoutDebug,
     engine::{EngineState, Stack, StateWorkingSet},
     process::check_exit_status_future,
     report_error::report_compile_error,
@@ -100,8 +99,10 @@ pub fn evaluate_commands(
     // Update permanent state
     engine_state.merge_delta(delta)?;
 
-    // Run the block
-    let pipeline = eval_block::<WithoutDebug>(engine_state, stack, &block, input)?;
+    // Run the block. Each statement's output is shown as it runs, so `echo a; echo b` prints
+    // both rather than only the last value.
+    let pipeline =
+        crate::util::eval_printing_statements(engine_state, stack, &block, input, false)?;
 
     let pipeline_data = pipeline.body;
     if let PipelineData::Value(Value::Error { error, .. }, ..) = pipeline_data {

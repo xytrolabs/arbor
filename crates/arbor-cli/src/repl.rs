@@ -1270,6 +1270,8 @@ fn do_run_cmd(
         &format!("repl_entry #{entry_num}"),
         PipelineData::empty(),
         false,
+        // A prompt line shows the output of every statement: `echo a; echo b` prints both.
+        true,
     );
     engine_state.capture_repl_last_result = false;
 

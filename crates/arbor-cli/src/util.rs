@@ -4,8 +4,8 @@ use arbor_cmd_base::hook::eval_hook;
 use arbor_engine::{eval_block, eval_block_with_early_return, exit::kill_jobs_and_exit};
 use arbor_parser::{Token, TokenContents, lex, parse, unescape_unquote_string};
 use arbor_protocol::{
-    ByteStream, ByteStreamSource, ListStream, PipelineData, PipelineMetadata, ShellError, Signals,
-    Span, Value,
+    ByteStream, ByteStreamSource, ListStream, PipelineData, PipelineExecutionData,
+    PipelineMetadata, ShellError, Signals, Span, Value,
     ast::Block,
     block_is_bare_last_result_with,
     debugger::WithoutDebug,
@@ -250,7 +250,15 @@ pub fn eval_source(
 ) -> i32 {
     let start_time = Instant::now();
 
-    let exit_code = match evaluate_source(engine_state, stack, source, fname, input, allow_return) {
+    let exit_code = match evaluate_source(
+        engine_state,
+        stack,
+        source,
+        fname,
+        input,
+        allow_return,
+        false,
+    ) {
         Ok(failed) => {
             let code = failed.into();
             // No call span available in eval_source — this wraps generic source evaluation
@@ -277,7 +285,8 @@ pub fn eval_parsed_block_source(
 ) -> i32 {
     let start_time = Instant::now();
 
-    let exit_code = match evaluate_parsed_block(engine_state, stack, block, input, allow_return) {
+    let exit_code =
+        match evaluate_parsed_block(engine_state, stack, block, input, allow_return, false) {
         Ok(failed) => {
             let code = failed.into();
             stack.set_last_exit_code(code, Span::unknown());
@@ -348,6 +357,7 @@ pub(crate) fn evaluate_source(
     fname: &str,
     input: PipelineData,
     allow_return: bool,
+    print_statements: bool,
 ) -> Result<bool, ShellError> {
     let (block, delta) = {
         let mut working_set = StateWorkingSet::new(engine_state);
@@ -374,24 +384,108 @@ pub(crate) fn evaluate_source(
 
     engine_state.merge_delta(delta)?;
 
-    evaluate_parsed_block(engine_state, stack, &block, input, allow_return)
+    evaluate_parsed_block(
+        engine_state,
+        stack,
+        &block,
+        input,
+        allow_return,
+        print_statements,
+    )
+}
+
+/// Evaluate a top-level block, printing the output of every statement except the last.
+///
+/// A statement line like `echo a; echo b` should show both values: `;` separates statements, and
+/// a user troubleshooting expects to see what each one produced. Nushell's model is that a block
+/// evaluates to its final value, so by default the earlier statements are drained and discarded.
+///
+/// This applies only to top-level input — lines typed at the prompt and `-c`. A script, a function
+/// body, an `if` branch or a closure still evaluate to their last expression, so
+/// `arbor script.nu | lines` keeps meaning what it meant.
+///
+/// The last statement is returned unprinted, so the caller keeps the usual `$ans` capture and
+/// `display_output` handling for it.
+pub(crate) fn eval_printing_statements(
+    engine_state: &mut EngineState,
+    stack: &mut Stack,
+    block: &Block,
+    input: PipelineData,
+    allow_return: bool,
+) -> Result<PipelineExecutionData, ShellError> {
+    // Nothing to split: one statement (or none) behaves exactly as before.
+    if block.pipelines.len() <= 1 {
+        return if allow_return {
+            eval_block_with_early_return::<WithoutDebug>(engine_state, stack, block, input)
+        } else {
+            eval_block::<WithoutDebug>(engine_state, stack, block, input)
+        };
+    }
+
+    let last_index = block.pipelines.len() - 1;
+    // Only the first statement receives the incoming pipeline data.
+    let mut pending_input = Some(input);
+
+    for (index, pipeline) in block.pipelines.iter().enumerate() {
+        // Each statement is evaluated on its own so its output can be shown before the next one
+        // runs (which matters when a later statement reads the screen, or fails).
+        let mut single = block.clone();
+        single.pipelines = vec![pipeline.clone()];
+        // `eval_block` evaluates the compiled representation, and the parser compiles a block as
+        // a whole. A one-statement subset therefore needs its own IR; compile it here (it is a
+        // tiny block, and it cannot have a compile error the parent did not already have).
+        single.ir_block = Some({
+            let working_set = StateWorkingSet::new(engine_state);
+            arbor_engine::compile(&working_set, &single)
+                .map_err(|err| ShellError::from_diagnostic(&err))?
+        });
+
+        let statement_input = pending_input.take().unwrap_or_else(PipelineData::empty);
+        let executed = if allow_return {
+            eval_block_with_early_return::<WithoutDebug>(
+                engine_state,
+                stack,
+                &single,
+                statement_input,
+            )
+        } else {
+            eval_block::<WithoutDebug>(engine_state, stack, &single, statement_input)
+        }?;
+
+        // A `return` in a leading statement ends the input early; show it like a final statement.
+        if index == last_index || executed.early_return {
+            return Ok(executed);
+        }
+
+        let data = executed.body;
+        let no_newline = matches!(&data, PipelineData::ByteStream(..));
+        print_pipeline(engine_state, stack, data, no_newline)?;
+    }
+
+    unreachable!("the last statement always returns from the loop")
 }
 
 /// Evaluate a parsed block: run it, apply variable deletions, optionally store interactive
 /// last-result (`$ans.last`), print output, flush last-result truncation warnings, and handle
 /// optional pipefail.
+///
+/// `print_statements` shows the output of every leading statement; see
+/// [`eval_printing_statements`]. It is on for prompt lines and `-c` only.
 pub(crate) fn evaluate_parsed_block(
     engine_state: &mut EngineState,
     stack: &mut Stack,
     block: &Block,
     input: PipelineData,
     allow_return: bool,
+    print_statements: bool,
 ) -> Result<bool, ShellError> {
-    let pipeline = if allow_return {
-        eval_block_with_early_return::<WithoutDebug>(engine_state, stack, block, input)
+    let pipeline = if print_statements {
+        eval_printing_statements(engine_state, stack, block, input, allow_return)?
+    } else if allow_return {
+        eval_block_with_early_return::<WithoutDebug>(engine_state, stack, block, input)?
     } else {
-        eval_block::<WithoutDebug>(engine_state, stack, block, input)
-    }?;
+        eval_block::<WithoutDebug>(engine_state, stack, block, input)?
+    };
     let mut pipeline_data = pipeline.body;
 
     // Update engine_state with deleted variables
@@ -695,6 +789,7 @@ mod test {
                 source.as_bytes(),
                 "test",
                 PipelineData::empty(),
+                false,
                 false,
             )?;
             assert!(!failed, "`{source}` failed");

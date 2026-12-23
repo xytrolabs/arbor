@@ -133,6 +133,10 @@ Useful stages:
 
 ## Chaining with `&&` and `||`
 
+Statements separated by `;` each show their output at the prompt and with `-c`
+(`echo a; echo b` prints two lines). Scripts and nested blocks keep Nushell's
+rule that a block evaluates to its last expression.
+
 Arbor accepts the shell `&&` and `||` operators, which upstream Nushell rejects:
 
 ```nushell
@@ -156,9 +160,9 @@ A few differences from bash worth knowing:
   first failure.
 - `;` is unchanged: it runs the next command unconditionally and does not look
   at the exit status.
-- Because `&&` binds to commands and not to values, `echo a && echo b` prints
-  only `b`: `echo` produces a value, and a line still renders only its final
-  value. Use `print` when you want both.
+- At the prompt and with `-c`, every statement's output is shown, so
+  `echo a && echo b` and `echo a ; echo b` both print two lines. Scripts and
+  nested blocks still evaluate to their final value only.
 
 ## Variables and strings
 

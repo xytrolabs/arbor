@@ -42,7 +42,12 @@ macro_rules! dependency {
     }}
 }
 
-dependency!("nu");
+// The shell binary itself. The constant stays `NU` so every `#[deps(NU)]` keeps working,
+// but it now resolves to the `arbor` package: `nu` was the pre-fork name and building it
+// fails with "package ID specification `nu` did not match any packages".
+pub const NU: &Dependency<'static> = &NU_DEP;
+static NU_DEP: Dependency<'static> = Dependency::new("arbor", "--package arbor");
+
 dependency!("arbor_plugin_custom_values");
 dependency!("arbor_plugin_example");
 dependency!("arbor_plugin_formats");

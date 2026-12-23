@@ -5,7 +5,7 @@ authors = ["The Nushell Project Developers", "Arbor contributors"]
 edition = "2024"
 rust-version = "1.97.1"
 license = "MIT"
-version = "1.0.1"
+version = "1.0.2"
 
 [package]
 authors.workspace = true
@@ -40,8 +40,8 @@ pkg-fmt = "zip"
 [package.metadata.winresource]
 LegalCopyright = "Copyright © 2019-2026 The Nushell Project Developers and Arbor contributors"
 FileDescription = "Arbor — a shell for structured data"
-FileVersion = "1.0.1"
-ProductVersion = "1.0.1"
+FileVersion = "1.0.2"
+ProductVersion = "1.0.2"
 ProductName = "Arbor"
 
 [workspace]
@@ -93,50 +93,50 @@ members = [
 
 [workspace.dependencies]
 
-arbor-cli = { path = "crates/arbor-cli", version = "1.0.1", default-features = false }
-arbor-cmd-base = { path = "crates/arbor-cmd-base", version = "1.0.1", default-features = false }
-arbor-cmd-extra = { path = "crates/arbor-cmd-extra", version = "1.0.1", default-features = false }
-arbor-cmd-lang = { path = "crates/arbor-cmd-lang", version = "1.0.1", default-features = false }
-arbor-cmd-plugin = { path = "crates/arbor-cmd-plugin", version = "1.0.1", default-features = false }
-arbor-color-config = { path = "crates/arbor-color-config", version = "1.0.1", default-features = false }
-arbor-command = { path = "crates/arbor-command", version = "1.0.1", default-features = false }
-arbor-config = { path = "crates/arbor-config", version = "1.0.1", default-features = false }
-arbor-dap = { path = "crates/arbor-dap", version = "1.0.1", default-features = false }
-arbor-derive-value = { path = "crates/arbor-derive-value", version = "1.0.1", default-features = false }
-arbor-engine = { path = "crates/arbor-engine", version = "1.0.1", default-features = false }
-arbor-experimental = { path = "crates/arbor-experimental", version = "1.0.1", default-features = false }
-arbor-explore = { path = "crates/arbor-explore", version = "1.0.1", default-features = false }
-arbor-glob = { path = "crates/arbor-glob", version = "1.0.1", default-features = false }
-arbor-heavy-utils = { path = "crates/arbor-heavy-utils", version = "1.0.1", default-features = false }
-arbor-json = { path = "crates/arbor-json", version = "1.0.1", default-features = false }
-arbor-lsp = { path = "crates/arbor-lsp", version = "1.0.1", default-features = false }
-arbor-mcp = { path = "crates/arbor-mcp", version = "1.0.1", default-features = false }
-arbor-parser = { path = "crates/arbor-parser", version = "1.0.1", default-features = false }
-arbor-path = { path = "crates/arbor-path", version = "1.0.1", default-features = false }
-arbor-plugin = { path = "crates/arbor-plugin", version = "1.0.1", default-features = false, features = ["local-socket"] }
-arbor-plugin-core = { path = "crates/arbor-plugin-core", version = "1.0.1", default-features = false }
-arbor-plugin-engine = { path = "crates/arbor-plugin-engine", version = "1.0.1", default-features = false }
-arbor-plugin-protocol = { path = "crates/arbor-plugin-protocol", version = "1.0.1", default-features = false }
-arbor-plugin-test-support = { path = "crates/arbor-plugin-test-support", version = "1.0.1", default-features = false }
-arbor-pretty-hex = { path = "crates/arbor-pretty-hex", version = "1.0.1", default-features = false }
-arbor-protocol = { path = "crates/arbor-protocol", version = "1.0.1", default-features = false }
-arbor-std = { path = "crates/arbor-std", version = "1.0.1", default-features = false }
-arbor-system = { path = "crates/arbor-system", version = "1.0.1", default-features = false }
-arbor-table = { path = "crates/arbor-table", version = "1.0.1", default-features = false }
-arbor-term-grid = { path = "crates/arbor-term-grid", version = "1.0.1", default-features = false }
-arbor-tui = { path = "crates/arbor-tui", version = "1.0.1", default-features = false }
-arbor-test-support = { path = "crates/arbor-test-support", version = "1.0.1", default-features = false }
-arbor-test-support-macros = { path = "crates/arbor-test-support-macros", version = "1.0.1", default-features = false }
-arbor-utils = { path = "crates/arbor-utils", version = "1.0.1", default-features = false }
-arbor_plugin_custom_values = { path = "crates/arbor_plugin_custom_values", version = "1.0.1", default-features = false }
-arbor_plugin_example = { path = "crates/arbor_plugin_example", version = "1.0.1", default-features = false }
-arbor_plugin_formats = { path = "crates/arbor_plugin_formats", version = "1.0.1", default-features = false }
-arbor_plugin_gstat = { path = "crates/arbor_plugin_gstat", version = "1.0.1", default-features = false }
-arbor_plugin_inc = { path = "crates/arbor_plugin_inc", version = "1.0.1", default-features = false }
-arbor_plugin_polars = { path = "crates/arbor_plugin_polars", version = "1.0.1", default-features = false }
-arbor_plugin_query = { path = "crates/arbor_plugin_query", version = "1.0.1", default-features = false }
-arbor_plugin_stress_internals = { path = "crates/arbor_plugin_stress_internals", version = "1.0.1", default-features = false }
-nuon = { path = "crates/nuon", version = "1.0.1", default-features = false }
+arbor-cli = { path = "crates/arbor-cli", version = "1.0.2", default-features = false }
+arbor-cmd-base = { path = "crates/arbor-cmd-base", version = "1.0.2", default-features = false }
+arbor-cmd-extra = { path = "crates/arbor-cmd-extra", version = "1.0.2", default-features = false }
+arbor-cmd-lang = { path = "crates/arbor-cmd-lang", version = "1.0.2", default-features = false }
+arbor-cmd-plugin = { path = "crates/arbor-cmd-plugin", version = "1.0.2", default-features = false }
+arbor-color-config = { path = "crates/arbor-color-config", version = "1.0.2", default-features = false }
+arbor-command = { path = "crates/arbor-command", version = "1.0.2", default-features = false }
+arbor-config = { path = "crates/arbor-config", version = "1.0.2", default-features = false }
+arbor-dap = { path = "crates/arbor-dap", version = "1.0.2", default-features = false }
+arbor-derive-value = { path = "crates/arbor-derive-value", version = "1.0.2", default-features = false }
+arbor-engine = { path = "crates/arbor-engine", version = "1.0.2", default-features = false }
+arbor-experimental = { path = "crates/arbor-experimental", version = "1.0.2", default-features = false }
+arbor-explore = { path = "crates/arbor-explore", version = "1.0.2", default-features = false }
+arbor-glob = { path = "crates/arbor-glob", version = "1.0.2", default-features = false }
+arbor-heavy-utils = { path = "crates/arbor-heavy-utils", version = "1.0.2", default-features = false }
+arbor-json = { path = "crates/arbor-json", version = "1.0.2", default-features = false }
+arbor-lsp = { path = "crates/arbor-lsp", version = "1.0.2", default-features = false }
+arbor-mcp = { path = "crates/arbor-mcp", version = "1.0.2", default-features = false }
+arbor-parser = { path = "crates/arbor-parser", version = "1.0.2", default-features = false }
+arbor-path = { path = "crates/arbor-path", version = "1.0.2", default-features = false }
+arbor-plugin = { path = "crates/arbor-plugin", version = "1.0.2", default-features = false, features = ["local-socket"] }
+arbor-plugin-core = { path = "crates/arbor-plugin-core", version = "1.0.2", default-features = false }
+arbor-plugin-engine = { path = "crates/arbor-plugin-engine", version = "1.0.2", default-features = false }
+arbor-plugin-protocol = { path = "crates/arbor-plugin-protocol", version = "1.0.2", default-features = false }
+arbor-plugin-test-support = { path = "crates/arbor-plugin-test-support", version = "1.0.2", default-features = false }
+arbor-pretty-hex = { path = "crates/arbor-pretty-hex", version = "1.0.2", default-features = false }
+arbor-protocol = { path = "crates/arbor-protocol", version = "1.0.2", default-features = false }
+arbor-std = { path = "crates/arbor-std", version = "1.0.2", default-features = false }
+arbor-system = { path = "crates/arbor-system", version = "1.0.2", default-features = false }
+arbor-table = { path = "crates/arbor-table", version = "1.0.2", default-features = false }
+arbor-term-grid = { path = "crates/arbor-term-grid", version = "1.0.2", default-features = false }
+arbor-tui = { path = "crates/arbor-tui", version = "1.0.2", default-features = false }
+arbor-test-support = { path = "crates/arbor-test-support", version = "1.0.2", default-features = false }
+arbor-test-support-macros = { path = "crates/arbor-test-support-macros", version = "1.0.2", default-features = false }
+arbor-utils = { path = "crates/arbor-utils", version = "1.0.2", default-features = false }
+arbor_plugin_custom_values = { path = "crates/arbor_plugin_custom_values", version = "1.0.2", default-features = false }
+arbor_plugin_example = { path = "crates/arbor_plugin_example", version = "1.0.2", default-features = false }
+arbor_plugin_formats = { path = "crates/arbor_plugin_formats", version = "1.0.2", default-features = false }
+arbor_plugin_gstat = { path = "crates/arbor_plugin_gstat", version = "1.0.2", default-features = false }
+arbor_plugin_inc = { path = "crates/arbor_plugin_inc", version = "1.0.2", default-features = false }
+arbor_plugin_polars = { path = "crates/arbor_plugin_polars", version = "1.0.2", default-features = false }
+arbor_plugin_query = { path = "crates/arbor_plugin_query", version = "1.0.2", default-features = false }
+arbor_plugin_stress_internals = { path = "crates/arbor_plugin_stress_internals", version = "1.0.2", default-features = false }
+nuon = { path = "crates/nuon", version = "1.0.2", default-features = false }
 
 aegis-password-generator = "0.1.1"
 alphanumeric-sort = "1.5.8"
@@ -394,9 +394,9 @@ windows-sys = { workspace = true, features = ["Win32_System_Environment"] }
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_Threading"] }
 
 [dev-dependencies]
-arbor-plugin-core = { path = "./crates/arbor-plugin-core", version = "1.0.1" }
-arbor-plugin-protocol = { path = "./crates/arbor-plugin-protocol", version = "1.0.1" }
-arbor-table = { path = "./crates/arbor-table", version = "1.0.1" }
+arbor-plugin-core = { path = "./crates/arbor-plugin-core", version = "1.0.2" }
+arbor-plugin-protocol = { path = "./crates/arbor-plugin-protocol", version = "1.0.2" }
+arbor-table = { path = "./crates/arbor-table", version = "1.0.2" }
 arbor-test-support = { path = "./crates/arbor-test-support", features = ["os", "plugin"] }
 
 assert_cmd = "2.2.2"
