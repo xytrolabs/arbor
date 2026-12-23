@@ -74,3 +74,5 @@ tarpaulin-report.html
 
 # Local distribution artifacts (published to the site)
 dist/
+dist-ci/
+dist-ci2/
